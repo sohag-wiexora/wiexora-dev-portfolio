@@ -7,6 +7,7 @@ const portraitPath = path.join(rootDir, 'public', 'images', 'editorial', 'formal
 const pdfDestPath = path.join(rootDir, 'public', 'resume', 'cv.pdf');
 const pdfCopyPath = path.join(rootDir, 'public', 'images', 'editorial', 'cv.pdf');
 const tempHtmlPath = path.join(rootDir, 'temp-resume.html');
+const resumeSourcePath = path.join(rootDir, 'src', 'data', 'resume.ts');
 
 // Read portrait as base64
 let portraitBase64 = '';
@@ -14,6 +15,138 @@ if (fs.existsSync(portraitPath)) {
   const imageBuffer = fs.readFileSync(portraitPath);
   portraitBase64 = `data:image/webp;base64,${imageBuffer.toString('base64')}`;
 }
+
+/**
+ * Featured projects are read from src/data/resume.ts (projectsDetailed) so the
+ * downloadable PDF always mirrors the live site instead of a stale hardcoded list.
+ */
+function readFeaturedProjects() {
+  const fallback = [
+    {
+      name: 'PizzHub',
+      type: 'Modern Pizza Ordering Platform',
+      stack: ['Next.js', 'MongoDB', 'React', 'TypeScript', 'Tailwind CSS', 'Render', 'Vercel'],
+      description:
+        'A full-stack pizza ordering web application with a responsive design, dynamic menu management, and real-time order tracking.',
+      liveUrl: 'https://pizzahub-client-psi.vercel.app',
+    },
+    {
+      name: 'EventHub',
+      type: 'E-Commerce Event Ticketing Platform',
+      stack: ['Next.js App Router', 'TypeScript', 'Zod', 'Server Actions', 'CSS Tokens'],
+      description:
+        'A server-rendered e-commerce platform for browsing and purchasing event tickets, featuring dynamic routing, responsive design, and secure payment integration.',
+      liveUrl: 'https://event-8-vert.vercel.app',
+    },
+    {
+      name: 'Bazar Dor',
+      type: 'Full-Stack E-Commerce Platform',
+      stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Vercel'],
+      description:
+        'Comprehensive e-commerce application featuring dynamic product catalog browsing, responsive storefront design, and high-speed page rendering.',
+      liveUrl: 'https://bazardor-o9va.vercel.app',
+    },
+    {
+      name: 'Fit Log',
+      type: 'Workout & Fitness Tracking Web App',
+      stack: ['Next.js', 'React', 'TypeScript', 'Vercel'],
+      description:
+        'Fitness metrics and activity logging platform designed with a distraction-free, high-utility interface tailored for mobile and desktop tracking.',
+      liveUrl: 'https://assinment-6-kohl.vercel.app',
+    },
+  ];
+
+  if (!fs.existsSync(resumeSourcePath)) {
+    console.warn('resume.ts not found — using fallback project list.');
+    return fallback;
+  }
+
+  const source = fs.readFileSync(resumeSourcePath, 'utf-8');
+  const start = source.indexOf('projectsDetailed:');
+  const end = source.indexOf('] as ProjectResumeItem[]', start);
+  if (start === -1 || end === -1) {
+    console.warn('projectsDetailed block not found in resume.ts — using fallback project list.');
+    return fallback;
+  }
+
+  const block = source.slice(start, end);
+  const chunks = block.split(/\n {4}\{\n/).slice(1);
+  const stringField = (chunk, field) => {
+    const match = chunk.match(new RegExp(`${field}:\\s*"((?:[^"\\\\]|\\\\.)*)"`, 's'));
+    return match ? match[1].replace(/\\"/g, '"') : '';
+  };
+
+  const projects = chunks
+    .map((chunk) => {
+      const stackMatch = chunk.match(/stack:\s*\[([^\]]*)\]/s);
+      const stack = stackMatch
+        ? [...stackMatch[1].matchAll(/"([^"]+)"/g)].map((item) => item[1])
+        : [];
+
+      return {
+        name: stringField(chunk, 'name'),
+        type: stringField(chunk, 'type'),
+        description: stringField(chunk, 'description'),
+        liveUrl: stringField(chunk, 'liveUrl'),
+        stack,
+      };
+    })
+    .filter((project) => project.name && project.description);
+
+  if (projects.length === 0) {
+    console.warn('No projects parsed from resume.ts — using fallback project list.');
+    return fallback;
+  }
+
+  return projects;
+}
+
+const techLabelMap = {
+  mongodb: 'MongoDB',
+  postgresql: 'PostgreSQL',
+  nextjs: 'Next.js',
+  next: 'Next.js',
+  'next.js': 'Next.js',
+  react: 'React',
+  typescript: 'TypeScript',
+  javascript: 'JavaScript',
+  tailwind: 'Tailwind CSS',
+  'tailwind css': 'Tailwind CSS',
+  vercel: 'Vercel',
+  render: 'Render',
+  zod: 'Zod',
+  'css tokens': 'CSS Tokens',
+  'server actions': 'Server Actions',
+  'next.js app router': 'Next.js App Router',
+};
+
+const escapeHtml = (value) =>
+  String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+const featuredProjects = readFeaturedProjects();
+
+const projectCardsHtml = featuredProjects
+  .map((project) => {
+    const stack = project.stack
+      .map((tech) => techLabelMap[tech.toLowerCase()] || tech)
+      .join(' · ');
+    const link = project.liveUrl
+      ? project.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')
+      : '';
+
+    return `
+          <div class="proj-card-dark">
+            <div class="proj-name">${escapeHtml(project.name)}</div>
+            ${link ? `<div class="proj-link">Live &#8599; ${escapeHtml(link)}</div>` : ''}
+            <div class="proj-desc">${escapeHtml(project.description)}</div>
+            ${stack ? `<div class="proj-tech">${escapeHtml(stack)}</div>` : ''}
+          </div>`;
+  })
+  .join('\n');
 
 const htmlContent = `<!DOCTYPE html>
 <html lang="en">
@@ -912,34 +1045,7 @@ const htmlContent = `<!DOCTYPE html>
           <span>FEATURED DEPLOYED <span class="accent">PROJECTS</span></span>
           <span class="dash">&mdash;</span>
         </div>
-        <div class="projects-strip-grid">
-          <div class="proj-card-dark">
-            <div class="proj-name">Bazar Dor</div>
-            <div class="proj-link">Live ↗ bazardor-o9va.vercel.app</div>
-            <div class="proj-desc">Full-Stack e-commerce web platform with responsive storefront &amp; fast dynamic routing.</div>
-            <div class="proj-tech">Next.js · React · TS · Tailwind · Vercel</div>
-          </div>
-
-          <div class="proj-card-dark">
-            <div class="proj-name">Fit Log</div>
-            <div class="proj-link">Live ↗ assinment-6-kohl.vercel.app</div>
-            <div class="proj-desc">Fitness activity &amp; workout tracking application optimized for fluid mobile interaction.</div>
-            <div class="proj-tech">Next.js · React · TypeScript · CSS · Vercel</div>
-          </div>
-
-          <div class="proj-card-dark">
-            <div class="proj-name">Dev Portfolio</div>
-            <div class="proj-link">Live ↗ assinment-5-3kk7.vercel.app</div>
-            <div class="proj-desc">High-performance developer showcase highlighting clean modular code architecture.</div>
-            <div class="proj-tech">Next.js · TypeScript · CSS Props · Vercel</div>
-          </div>
-
-          <div class="proj-card-dark">
-            <div class="proj-name">WIEXORA Studio</div>
-            <div class="proj-link">Live ↗ wiexora-dev-portfolio.vercel.app</div>
-            <div class="proj-desc">Independent engineering portal with Next.js SSR, typed Zod validation &amp; Resend API.</div>
-            <div class="proj-tech">Next.js · Server Actions · Zod · Cloud</div>
-          </div>
+        <div class="projects-strip-grid">${projectCardsHtml}
         </div>
       </section>
 
@@ -1030,7 +1136,9 @@ try {
 } catch (err) {
   console.error('Error generating PDF:', err);
 } finally {
-  if (fs.existsSync(tempHtmlPath)) {
+  if (process.env.RESUME_KEEP_HTML === '1') {
+    console.log('Kept temporary HTML for preview: ' + tempHtmlPath);
+  } else if (fs.existsSync(tempHtmlPath)) {
     fs.unlinkSync(tempHtmlPath);
     console.log('Cleaned up temporary HTML file.');
   }
