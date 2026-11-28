@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { hasResumePdf } from "./ResumeRecord";
+import { getResumePdfHref } from "./ResumeRecord";
 
 export function ResumeSection() {
-  const pdf = hasResumePdf();
+  const pdfHref = getResumePdfHref();
 
   return (
     <div className="two">
@@ -28,8 +28,8 @@ export function ResumeSection() {
           <Link href="/resume" className="btn btn-primary">
             View Full Résumé
           </Link>
-          {pdf ? (
-            <a href="/resume/cv.pdf" className="btn btn-ghost" download="Md_Sohag_Islam_CV.pdf">
+          {pdfHref ? (
+            <a href={pdfHref} className="btn btn-ghost" download="Md_Sohag_Islam_CV.pdf">
               Download PDF (CV)
             </a>
           ) : (

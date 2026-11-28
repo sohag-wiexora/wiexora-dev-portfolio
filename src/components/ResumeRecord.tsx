@@ -3,11 +3,27 @@ import path from "node:path";
 import Image from "next/image";
 import { resume } from "@/data/resume";
 
+export function getResumePdfHref(): string | null {
+  const candidates = [
+    path.join("public", "resume", "cv.pdf"),
+    path.join("public", "images", "editorial", "cv.pdf"),
+  ];
+
+  for (const relativePath of candidates) {
+    const absolutePath = path.join(process.cwd(), relativePath);
+    if (!fs.existsSync(absolutePath)) continue;
+
+    // Version the URL by file stats so a regenerated CV is never served from cache.
+    const { mtimeMs, size } = fs.statSync(absolutePath);
+    const publicPath = relativePath.replace(/^public[\\/]/, "").split(path.sep).join("/");
+    return `/${publicPath}?v=${Math.round(mtimeMs)}-${size}`;
+  }
+
+  return null;
+}
+
 export function hasResumePdf(): boolean {
-  return (
-    fs.existsSync(path.join(process.cwd(), "public", "resume", "cv.pdf")) ||
-    fs.existsSync(path.join(process.cwd(), "public", "images", "editorial", "cv.pdf"))
-  );
+  return getResumePdfHref() !== null;
 }
 
 export function ResumeRecord() {
