@@ -134,6 +134,24 @@ export const resume = {
   ] as ExperienceItem[],
 
   projectsDetailed: [
+
+    {
+      name: "PizzHub",
+      type: "Modern Pizza Ordering Platform",
+      stack: ["Next.js","mongodb", "React", "TypeScript", "Tailwind CSS", "Render",  "Vercel"],
+      description:
+        "A full-stack pizza ordering web application with a responsive design, dynamic menu management, and real-time order tracking.",
+      liveUrl: "https://pizzahub-client-psi.vercel.app",
+    },
+    {
+      name: "EventHub",
+      type: "E-Commerce Event Ticketing Platform",
+      stack: ["Next.js App Router", "TypeScript", "Zod", "Server Actions", "CSS Tokens"],
+      description:
+        "A server-rendered e-commerce platform for browsing and purchasing event tickets, featuring dynamic routing, responsive design, and secure payment integration.",
+      liveUrl: "https://event-8-vert.vercel.app",
+    },
+
     {
       name: "Bazar Dor",
       type: "Full-Stack E-Commerce Platform",
@@ -150,30 +168,15 @@ export const resume = {
         "Fitness metrics and activity logging platform designed with a distraction-free, high-utility interface tailored for mobile and desktop tracking.",
       liveUrl: "https://assinment-6-kohl.vercel.app",
     },
-    {
-      name: "Developer Portfolio Platform",
-      type: "Modern Engineering Showcase",
-      stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Vercel"],
-      description:
-        "Custom-crafted digital portfolio demonstrating technical competencies, performance optimization, and modular UI engineering.",
-      liveUrl: "https://assinment-5-3kk7.vercel.app",
-    },
-    {
-      name: "WIEXORA Digital Platform",
-      type: "Independent Digital Studio Site",
-      stack: ["Next.js App Router", "TypeScript", "Zod", "Server Actions", "CSS Tokens"],
-      description:
-        "Luxury dark-gold themed studio web portal featuring SSR architecture, typed data workflows, client-server validation, and automated mail dispatch.",
-      liveUrl: "https://wiexora-dev-portfolio.vercel.app",
-    },
+
   ] as ProjectResumeItem[],
 
   // Simple string list for backward compatibility
   projects: [
     "Bazar Dor — E-Commerce Web Platform (https://bazardor-o9va.vercel.app)",
     "Fit Log — Workout & Fitness Tracker (https://assinment-6-kohl.vercel.app)",
-    "Developer Portfolio — Showcase Platform (https://assinment-5-3kk7.vercel.app)",
-    "WIEXORA — Independent Digital Engineering Practice",
+    "PizzHub — Modern Pizza Ordering Platform (https://pizzahub-client-psi.vercel.app)",
+    "EventHub — E-Commerce Event Ticketing Platform (https://event-8-vert.vercel.app)",
   ],
 
   education: [
