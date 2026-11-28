@@ -18,6 +18,35 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+
+
+  {
+    slug: "PizzaHub",
+    name: "PizzaHub",
+    type: "E-commerce web application",
+    status: "live-reference",
+    objective:
+      "A deployed e-commerce platform for browsing and managing product listings with a responsive storefront.",
+    role: "Full-stack design and implementation.",
+    features: [
+      "Product listing and browsing interface",
+      "Responsive layout across devices",
+      "Dynamic routing and page structure",
+      "Deployed and publicly accessible on Vercel",
+    ],
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Vercel"],
+    decisions: [
+      "Built with Next.js App Router for server-rendered pages and fast navigation.",
+      "Deployed on Vercel for zero-config hosting and automatic previews.",
+    ],
+    image: {
+      src: "/images/editorial/PizzaHub.png",
+      alt: "PizzaHub e-commerce home page",
+      width: 1600,
+      height: 900,
+    },
+    links: { live: "https://pizzahub-client-psi.vercel.app" },
+  },
   
     {
     slug: "wiexora-portfolio",
@@ -46,6 +75,34 @@ export const projects: Project[] = [
       height: 900,
     },
     links: { live: "https://wiexora-dev-portfolio.vercel.app" },
+  },
+
+    {
+    slug: "EventHub",
+    name: "EventHub",
+    type: "E-commerce web application",
+    status: "live-reference",
+    objective:
+      "A deployed e-commerce platform for browsing and managing product listings with a responsive storefront.",
+    role: "Full-stack design and implementation.",
+    features: [
+      "Product listing and browsing interface",
+      "Responsive layout across devices",
+      "Dynamic routing and page structure",
+      "Deployed and publicly accessible on Vercel",
+    ],
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Vercel"],
+    decisions: [
+      "Built with Next.js App Router for server-rendered pages and fast navigation.",
+      "Deployed on Vercel for zero-config hosting and automatic previews.",
+    ],
+    image: {
+      src: "/images/editorial/EventHub.png",
+      alt: "EventHub e-commerce home page",
+      width: 1600,
+      height: 900,
+    },
+    links: { live: "https://event-8-vert.vercel.app" },
   },
   
   {
